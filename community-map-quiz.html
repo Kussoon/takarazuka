@@ -55,7 +55,17 @@
     .overview-label-icon span{position:absolute;left:0;top:0;transform:translate(-50%,-50%);border:0;background:#ffffffdf;color:#164f52;border-radius:var(--label-radius);padding:var(--label-pad-y) var(--label-pad-x);box-shadow:0 var(--label-shadow-y) var(--label-shadow-blur) #164f5255;white-space:nowrap;font-size:var(--label-font-size);font-weight:900;line-height:1.15;pointer-events:none}
     @media(max-width:520px){body{padding-left:6px;padding-right:6px}.teacher{grid-template-columns:54px 1fr}.teacher img{width:54px;height:54px}.speech{font-size:13px;padding:8px 10px}.questionbar{grid-template-columns:1fr 92px}.stats{min-width:0;font-size:12px;padding:6px}.stats span{font-size:16px}#map,#communityOverview{height:62vh;min-height:460px}.overview{padding:8px}.feedback{font-size:13px}.intro{font-size:14px}}
   </style>
-<script defer src="https://cloud.umami.is/script.js" data-website-id="8beb23a4-a36f-4aff-b082-bec86e01a2f7" data-exclude-search="true" data-exclude-hash="true"></script>
+<script>
+window.kussoonUmamiBeforeSend = function (type, payload) {
+  if (!payload || typeof payload !== 'object') return payload;
+  for (const key of ['url', 'referrer']) {
+    if (typeof payload[key] === 'string') payload[key] = payload[key].split(/[?#]/)[0];
+  }
+  return payload;
+};
+</script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="8beb23a4-a36f-4aff-b082-bec86e01a2f7" data-exclude-search="true" data-exclude-hash="true" data-before-send="kussoonUmamiBeforeSend"></script>
+<style>svg [role="button"]:focus-visible{outline:3px solid #005fcc;outline-offset:2px}</style>
 </head>
 <body>
 <main class="page">
@@ -233,7 +243,12 @@
     gameMap=L.map('map',{crs:L.CRS.Simple,zoomControl:true,attributionControl:false,dragging:true,touchZoom:true,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:true,zoomSnap:.1,minZoom:-2,maxZoom:5});
     gameSvg=cloneSvg();
     gameAreas=[...gameSvg.querySelectorAll('.area')];
-    gameAreas.forEach(path=>{paintBase(path);path.addEventListener('click',event=>{event.stopPropagation();handleAnswer(path.dataset.id,path,event)})});
+    gameAreas.forEach((path,index)=>{
+      paintBase(path);
+      path.setAttribute('tabindex','0');
+      path.setAttribute('role','button');
+      path.setAttribute('aria-label','地図の区域 '+(index+1));
+      path.addEventListener('keydown',event=>{if(event.key!=='Enter'&&event.key!==' ')return;event.preventDefault();event.stopPropagation();if(event.repeat)return;handleAnswer(path.dataset.id,path,event);});path.addEventListener('click',event=>{event.stopPropagation();handleAnswer(path.dataset.id,path,event)})});
     L.svgOverlay(gameSvg,bounds,{interactive:true}).addTo(gameMap);
     fitMap(gameMap);
   }
